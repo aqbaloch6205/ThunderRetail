@@ -97,7 +97,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
 
   /// Entrance for the n-th block, after the logo has mostly arrived.
   Widget enter(int n, Widget child) {
-    final a = CurvedAnimation(parent: move, curve: Interval(.45 + n * .1, min(1, .75 + n * .1), curve: Curves.easeOutCubic));
+    final a = CurvedAnimation(parent: move, curve: Interval(.45 + n * .1, min(1.0, .75 + n * .1), curve: Curves.easeOutCubic));
     return FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(a), child: child));
   }
 
@@ -125,7 +125,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
             Expanded(child: Semantics(selected: urdu.value == v, button: true, child: Material(type: MaterialType.transparency, child: InkWell(
                 borderRadius: BorderRadius.circular(9),
                 onTap: () => setUrdu(v),
-                child: Center(child: Text(v ? 'Roman Urdu' : 'English', style: TextStyle(fontWeight: FontWeight.w600, color: urdu.value == v ? ink : muted)))))))),
+                child: Center(child: Text(v ? 'Roman Urdu' : 'English', style: TextStyle(fontWeight: FontWeight.w600, color: urdu.value == v ? ink : muted))))))),
         ]),
       ]));
 
