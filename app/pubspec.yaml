@@ -5,5 +5,7 @@ environment: {sdk: ^3.6.0}
 dependencies:
   flutter: {sdk: flutter}
   http: ^1.2.2
+  google_fonts: ^6.2.1
+  window_manager: ^0.4.3
   shared_preferences: ^2.3.3
 flutter: {uses-material-design: true}

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../core/api.dart';
+import '../core/ui.dart';
 
 class Billing extends StatefulWidget {
   const Billing({super.key, required this.items, required this.changed});
@@ -28,12 +29,12 @@ class _BillingState extends State<Billing> {
     String message;
     try {
       final r = await Api.call('sales', {'ref': ref, 'pay': pay, 'lines': [for (final e in cart.entries) {'id': e.key, 'qty': e.value}]});
-      message = 'Bill #${r['bill']}: Rs ${r['total']}';
+      message = '${tr('Bill saved', 'Bill save ho gaya')} #${r['bill']}: Rs ${r['total']}';
       cart.clear();
       ref = null;
       await widget.changed();
     } catch (e) {
-      message = '$e';
+      message = '${tr('Bill not confirmed. Press again, it will not be charged twice.', 'Bill confirm nahi hua. Dobara dabayein, double nahi banega.')} $e';
     }
     if (!mounted) return;
     setState(() => busy = false);
@@ -44,18 +45,27 @@ class _BillingState extends State<Billing> {
   Widget build(BuildContext context) {
     final shown = widget.items.where((x) => cart.containsKey(x['id']) || x['qty'] > 0 && x['days'] >= 0 && x['name'].toLowerCase().contains(query));
     final total = widget.items.fold<double>(0, (s, x) => s + (cart[x['id']] ?? 0) * x['price']);
-    return Column(children: [
-      Padding(padding: const EdgeInsets.all(12), child: TextField(decoration: const InputDecoration(labelText: 'Medicine ka naam'), onChanged: (v) => setState(() => query = v.toLowerCase()))),
+    final list = card(Column(children: [
+      TextField(decoration: InputDecoration(labelText: tr('Search medicine', 'Medicine talash karein'), helperText: tr('Press + to add to the bill.', 'Bill me daalne ke liye + dabayein.')), onChanged: (v) => setState(() => query = v.toLowerCase())),
       Expanded(child: ListView(children: [
         for (final x in shown)
-          ListTile(title: Text(x['name']), subtitle: Text('Batch ${x['batch']} · Rs ${x['price']}'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(title: Text(x['name']), subtitle: Text('Batch ${x['batch']} · Rs ${x['price']} · Stock ${x['qty']}'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             IconButton(onPressed: busy ? null : () => change(x['id'], -1, x['qty']), icon: const Icon(Icons.remove)),
             Text('${cart[x['id']] ?? 0}'),
             IconButton(onPressed: busy ? null : () => change(x['id'], 1, x['qty']), icon: const Icon(Icons.add)),
           ])),
       ])),
-      DropdownButton<String>(value: pay, items: [for (final p in ['Cash', 'UPI', 'Card']) DropdownMenuItem(value: p, child: Text(p))], onChanged: (v) => setState(() { pay = v!; ref = null; })),
-      Padding(padding: const EdgeInsets.all(12), child: FilledButton(onPressed: busy || cart.isEmpty ? null : sell, child: Text('Bill banao · Rs ${total.toStringAsFixed(2)}'))),
-    ]);
+    ]));
+    final bill = card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Text('Total  Rs ${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: mint)),
+      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.'), style: const TextStyle(color: amber)),
+      const SizedBox(height: 12),
+      SegmentedButton<String>(showSelectedIcon: false, segments: [for (final p in ['Cash', 'UPI', 'Card']) ButtonSegment(value: p, label: Text(p))], selected: {pay}, onSelectionChanged: (s) => setState(() { pay = s.first; ref = null; })),
+      const SizedBox(height: 12),
+      FilledButton(onPressed: busy || cart.isEmpty ? null : sell, child: Text(busy ? tr('Saving…', 'Save ho raha hai…') : tr('Make bill', 'Bill banayein'))),
+    ]));
+    return LayoutBuilder(builder: (context, box) => box.maxWidth > 700
+        ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(flex: 2, child: list), const SizedBox(width: 16), Expanded(child: SingleChildScrollView(child: bill))])
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: list), const SizedBox(height: 8), bill]));
   }
 }

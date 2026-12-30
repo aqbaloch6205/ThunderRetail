@@ -23,3 +23,9 @@ Login/roles, bill print, barcode, return, purchase, udhaar, reports, backup, ins
 ## Brand (owner approved, bina pooche mat badlo)
 - Logo F: green wing, safed bolt, chhota medical cross, kaala background. Icons: app/branding (CI lagata hai).
 - Intro: app/lib/features/intro.dart, har start par: streaks, wing upar se, glowing bolt neeche se, flash + rings, cross, naam shine, loading bar.
+
+## UI language and forms
+- Instructions default to English, with a Roman Urdu option (saved setting). No hard-coded UI text in widgets.
+- Every field: label, required mark, help text, inline error. Disable submit while invalid. Show progress, success and failure clearly. Server validates again.
+- UI text: always tr(english, romanUrdu) from app/lib/core/ui.dart. Colours and Field validation also live there.
+- Windows UI (approved): frameless, traffic-light buttons top right, vertical dock right, intro without controls.

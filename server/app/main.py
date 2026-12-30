@@ -2,6 +2,7 @@ import secrets, socket, time
 import uvicorn
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel
+from sqlalchemy import create_engine
 from . import db
 from .features import billing, stock
 
@@ -43,6 +44,19 @@ def do_setup(body: Setup, r: Request):
         db.setup(body.model_dump())
     except Exception as e:
         raise HTTPException(400, str(e))
+    return {}
+
+@app.post("/setup/test", dependencies=[Depends(auth)])
+def test_setup(body: Setup, r: Request):
+    if not is_local(r):
+        raise HTTPException(403, "Setup only on the shop PC")
+    try:
+        e = create_engine(db.url(body.model_dump(), "postgres"))
+        with e.connect():
+            pass
+        e.dispose()
+    except Exception as x:
+        raise HTTPException(400, str(x))
     return {}
 
 @app.get("/pair", dependencies=[Depends(auth), Depends(ready)])
