@@ -57,10 +57,10 @@ class _BillingState extends State<Billing> {
       ])),
     ]));
     final bill = card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Text('Total  Rs ${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: mint)),
-      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.'), style: const TextStyle(color: muted)),
+      Text('Total  Rs ${total.toStringAsFixed(2)}', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: accent)),
+      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.'), style: TextStyle(color: muted)),
       const SizedBox(height: 12),
-      SegmentedButton<String>(showSelectedIcon: false, segments: [for (final p in ['Cash', 'UPI', 'Card']) ButtonSegment(value: p, label: Text(p))], selected: {pay}, onSelectionChanged: (s) => setState(() { pay = s.first; ref = null; })),
+      segmented<String>(const {'Cash': 'Cash', 'UPI': 'UPI', 'Card': 'Card'}, pay, (p) => setState(() { pay = p; ref = null; })),
       const SizedBox(height: 12),
       FilledButton(onPressed: busy || cart.isEmpty ? null : sell, child: Text(busy ? tr('Saving…', 'Save ho raha hai…') : tr('Make bill', 'Bill banayein'))),
     ]));

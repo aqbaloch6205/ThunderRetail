@@ -53,7 +53,7 @@ class _StockState extends State<Stock> {
         card(Column(key: ValueKey(saved), crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < fields.length; i++) fields[i].view(() => setState(() {}), onTap: i == 2 ? pick : null),
           if (!fields.every((f) => f.ok))
-            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('Fields left to complete: ${fields.where((f) => !f.ok).length}', 'Baaki fields: ${fields.where((f) => !f.ok).length}'), style: const TextStyle(color: muted))),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('Fields left to complete: ${fields.where((f) => !f.ok).length}', 'Baaki fields: ${fields.where((f) => !f.ok).length}'), style: TextStyle(color: muted))),
           FilledButton(onPressed: !busy && fields.every((f) => f.ok) ? add : null, child: Text(tr('Add stock', 'Stock add karein'))),
         ])),
         const SizedBox(height: 16),

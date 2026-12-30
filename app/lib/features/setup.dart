@@ -42,7 +42,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
 
   late final fields = pc
       ? [
-          Field(() => 'Host', () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.'), notEmpty, text: 'localhost'),
+          Field(() => tr('Server', 'Server'), () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.'), notEmpty, text: 'localhost'),
           Field(() => 'Port', () => tr('Default: 5432', 'Default: 5432'), (v) => whole(v, 1, 65535), text: '5432', number: true),
           Field(() => tr('Database name', 'Database ka naam'), () => tr('Created if it does not exist.', 'Na ho to khud ban jayega.'),
               (v) => RegExp(r'^[A-Za-z_]\w*$').hasMatch(v.trim()) ? null : tr('Use letters, numbers and _ only.', 'Sirf letters, numbers aur _ likhein.'), text: 'rt_thunder'),
@@ -57,6 +57,29 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
         ];
 
   bool get ready => !busy && fields.every((f) => f.ok);
+
+  /// Says what is still missing, not just how many fields are done.
+  String get hintLine {
+    final missing = [for (final f in fields) if (!f.ok) f.label()];
+    return missing.isEmpty
+        ? tr('All set. Test the connection or save.', 'Sab tayyar. Connection test karein ya save karein.')
+        : tr('Still needed: ${missing.join(', ')}', 'Abhi baaki: ${missing.join(', ')}');
+  }
+
+  /// Turns a technical error into the next step to take.
+  String why(Object e) {
+    final m = '$e'.toLowerCase();
+    if (e is ApiError) {
+      if (e.status == 429) return tr('Too many tries. Wait 1 minute.', 'Bohat koshishen ho gayin. 1 minute rukein.');
+      if (e.status == 401) return tr('Wrong pairing code. Check it on the PC.', 'Pairing code galat hai. PC par dekhein.');
+      if (m.contains('password authentication')) return tr('Wrong password or username. Use the one set during PostgreSQL install.', 'Password ya username galat hai. PostgreSQL install wala likhein.');
+      if (m.contains('refused') || m.contains('timeout')) return tr('PostgreSQL is not answering. Check that it is running, and check the port.', 'PostgreSQL jawab nahi de raha. Check karein ke chal raha hai, aur port bhi.');
+      return '${tr('Connection failed.', 'Connection nahi hua.')} $e';
+    }
+    return pc
+        ? tr('Server is not running. Open start_server.bat, then try again.', 'Server band hai. start_server.bat chalayein, phir dobara koshish karein.')
+        : tr('Shop PC not found. Check Wi-Fi, IP and that the server is running.', 'Shop PC nahi mila. Wi-Fi, IP aur server check karein.');
+  }
 
   Future<void> run(bool save) async {
     if (!ready) return;
@@ -83,7 +106,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
       if (!mounted) return;
       failed = true;
       fails++;
-      status = () => '${tr('Connection failed. Check the details and that the server is running.', 'Connection nahi hua. Details aur server check karein.')}\n$e';
+      status = () => why(e);
     }
     if (!mounted) return;
     pulse.reset();
@@ -97,7 +120,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
 
   /// Entrance for the n-th block, after the logo has mostly arrived.
   Widget enter(int n, Widget child) {
-    final a = CurvedAnimation(parent: move, curve: Interval(.45 + n * .1, min(1.0, .75 + n * .1), curve: Curves.easeOutCubic));
+    final a = CurvedAnimation(parent: move, curve: Interval(.45 + n * .1, min(1, .75 + n * .1), curve: Curves.easeOutCubic));
     return FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(a), child: child));
   }
 
@@ -109,29 +132,9 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
         ...children,
       ])));
 
-  Widget language() => Container(
-      width: 240,
-      height: 40,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
-      child: Stack(children: [
-        AnimatedAlign(
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            alignment: urdu.value ? Alignment.centerRight : Alignment.centerLeft,
-            child: FractionallySizedBox(widthFactor: .5, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(9))))),
-        Row(children: [
-          for (final v in [false, true])
-            Expanded(child: Semantics(selected: urdu.value == v, button: true, child: Material(type: MaterialType.transparency, child: InkWell(
-                borderRadius: BorderRadius.circular(9),
-                onTap: () => setUrdu(v),
-                child: Center(child: Text(v ? 'Roman Urdu' : 'English', style: TextStyle(fontWeight: FontWeight.w600, color: urdu.value == v ? ink : muted))))))),
-        ]),
-      ]));
-
   /// Live picture of the connection being set up.
   Widget link() {
-    final color = failed ? red : linked ? mint : green;
+    final color = failed ? red : linked ? accent : green;
     Widget node(IconData icon, String name, bool on) => Column(mainAxisSize: MainAxisSize.min, children: [
           AnimatedContainer(
               duration: const Duration(milliseconds: 300),
@@ -140,7 +143,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
               decoration: BoxDecoration(color: panel, shape: BoxShape.circle, border: Border.all(color: on ? color : line, width: 2)),
               child: Icon(icon, size: 22, color: on ? color : muted)),
           const SizedBox(height: 6),
-          Text(name, style: const TextStyle(fontSize: 12, color: muted)),
+          Text(name, style: TextStyle(fontSize: 12, color: muted)),
         ]);
     Widget wire() => Expanded(child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 0, 6, 22),
@@ -155,8 +158,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
   }
 
   Widget footer() {
-    final good = fields.where((f) => f.ok).length;
-    final message = status?.call() ?? tr('$good of ${fields.length} fields ready', '${fields.length} me se $good fields tayyar');
+    final message = status?.call() ?? hintLine;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         for (final f in fields)
@@ -170,7 +172,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
           builder: (_, v, child) => Transform.translate(offset: Offset(sin(v * pi * 6) * 8 * (1 - v), 0), child: child),
           child: Semantics(liveRegion: true, child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
-              child: Text(message, key: ValueKey(message), maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(color: failed ? red : linked ? mint : muted))))),
+              child: Text(message, key: ValueKey(message), maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(color: failed ? red : linked ? accent : muted))))),
       const SizedBox(height: 10),
       Row(children: [
         Expanded(flex: 2, child: OutlinedButton(onPressed: ready ? () => run(false) : null, child: Text(tr('Test connection', 'Connection test karein'), textAlign: TextAlign.center))),
@@ -189,25 +191,70 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final sections = pc
-        ? [
-            section('Server', [pair(field(0, Icons.dns_outlined), field(1, Icons.numbers))]),
-            section('Database', [field(2, Icons.storage)]),
-            section(tr('Sign in', 'Login'), [pair(field(3, Icons.person_outline), field(4, Icons.lock_outline))]),
-          ]
+        ? <Widget>[]
         : [
             section('Shop PC', [field(0, Icons.lan_outlined), field(1, Icons.numbers)]),
             section('Pairing', [field(2, Icons.key_outlined)]),
           ];
+    final title = pc ? tr('Database setup', 'Database setup') : tr('Connect to shop PC', 'Shop PC se jorein');
+    Widget input(int i) => Semantics(label: fields[i].label(), child: fields[i].view(() => setState(() { status = null; failed = false; linked = false; }),
+        inside: true, autofocus: i == 4, onSubmit: i == 4 ? () => run(true) : null));
+    final tone = failed ? red : linked || ready ? accent : muted;
+    final pcForm = AbsorbPointer(
+        absorbing: busy,
+        child: Center(child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 44, 48, 44),
+                child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                    child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      enter(0, Row(children: [
+                        Expanded(child: Text(title, style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold))),
+                      ])),
+                      const SizedBox(height: 4),
+                      enter(0, Text(tr('First time only. Enter your PostgreSQL details.', 'Sirf pehli dafa. PostgreSQL ki details likhein.'), style: TextStyle(color: muted))),
+                      const SizedBox(height: 20),
+                      if (pc) enter(1, card(Padding(padding: const EdgeInsets.only(top: 6), child: Column(children: [
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: input(0)), const SizedBox(width: 8), SizedBox(width: 130, child: input(1))]),
+                        const SizedBox(height: 6),
+                        input(2),
+                        const SizedBox(height: 6),
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: input(3)), const SizedBox(width: 8), Expanded(child: input(4))]),
+                        Divider(color: line, height: 12),
+                        const SizedBox(height: 8),
+                        Semantics(liveRegion: true, child: Row(children: [
+                          Icon(failed ? Icons.error_outline : linked || ready ? Icons.check_circle_outline : Icons.info_outline, size: 18, color: tone),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(status?.call() ?? hintLine, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: tone))),
+                        ])),
+                        const SizedBox(height: 14),
+                        Row(children: [
+                          Expanded(flex: 2, child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), foregroundColor: accent, side: BorderSide(color: green.withOpacity(.45)), shape: const StadiumBorder()),
+                              onPressed: ready ? () => run(false) : null,
+                              icon: const Icon(Icons.bolt, size: 18),
+                              label: Text(tr('Test connection', 'Connection test karein'), textAlign: TextAlign.center))),
+                          const SizedBox(width: 8),
+                          Expanded(flex: 3, child: FilledButton.icon(
+                              style: FilledButton.styleFrom(minimumSize: const Size(64, 50), disabledBackgroundColor: green.withOpacity(.22), disabledForegroundColor: accent.withOpacity(.55), shape: const StadiumBorder()),
+                              onPressed: ready ? () => run(true) : null,
+                              iconAlignment: IconAlignment.end,
+                              icon: busy
+                                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.5))
+                                  : const Icon(Icons.arrow_forward, size: 18),
+                              label: Text(tr('Save and start', 'Save karke shuru karein'), textAlign: TextAlign.center))),
+                        ]),
+                      ])))),
+                    ])))))));
     final form = AbsorbPointer(
         absorbing: busy,
         child: Column(children: [
           Expanded(child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, pc ? 52 : 4, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                enter(0, language()),
-                const SizedBox(height: 18),
-                enter(0, Text(pc ? tr('Database setup', 'Database setup') : tr('Connect to shop PC', 'Shop PC se jorein'), style: GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.bold))),
-                enter(0, Text(pc ? tr('First time only. Enter your PostgreSQL details. All fields are required (*).', 'Sirf pehli dafa. PostgreSQL ki details likhein. Tamam fields zaroori hain (*).') : tr('Keep the phone and PC on the same Wi-Fi. All fields are required (*).', 'Phone aur PC ek hi Wi-Fi par rakhein. Tamam fields zaroori hain (*).'), style: const TextStyle(color: muted))),
+                enter(0, Text(title, style: GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.bold))),
+                enter(0, Text(tr('Keep the phone and PC on the same Wi-Fi. All fields are required (*).', 'Phone aur PC ek hi Wi-Fi par rakhein. Tamam fields zaroori hain (*).'), style: TextStyle(color: muted))),
                 const SizedBox(height: 18),
                 for (var i = 0; i < sections.length; i++) enter(i + 1, sections[i]),
               ]))),
@@ -217,26 +264,25 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
     final safe = MediaQuery.of(context).padding.top;
     return LayoutBuilder(builder: (context, box) {
       final from = stageCentre(box.biggest);
-      final to = pc ? Offset(190, box.maxHeight * .34) : Offset(box.maxWidth / 2, safe + 44);
+      final to = pc ? Offset(180, box.maxHeight / 2 - 71) : Offset(box.maxWidth / 2, safe + 80);
       return AnimatedBuilder(animation: move, builder: (_, __) {
         final t = const Interval(0, .7, curve: Curves.easeInOutCubic).transform(move.value);
         final at = Offset.lerp(from, to, t)!;
-        final size = 200 + ((pc ? 168 : 64) - 200) * t;
+        final size = 200 + ((pc ? 176 : 64) - 200) * t;
         final scale = 1 - .2 * t;
         return Stack(children: [
           Positioned.fill(child: ColoredBox(color: night.withOpacity(1 - t))),
-          if (pc) Positioned(left: 0, width: 380, top: 0, bottom: 0, child: ColoredBox(color: night.withOpacity(.55 * t))),
-          glow(at, 260 - (pc ? 60 : 150) * t, .45 - .15 * t),
-          Positioned(left: pc ? 380 : 0, right: 0, top: pc ? 0 : safe + 84, bottom: 0, child: IgnorePointer(
+          glow(at, 260 - (pc ? 60 : 150) * t, (.45 - .15 * t) * (lightMode.value ? 1 - t : 1)),
+          Positioned(left: pc ? 360 : 0, right: 0, top: pc ? 0 : safe + 120, bottom: 0, child: IgnorePointer(
               ignoring: move.value < .8,
-              child: SafeArea(top: false, child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: form))))),
-          Positioned(left: at.dx - size / 2, top: at.dy - size / 2, child: Mark(size)),
+              child: SafeArea(top: false, child: pc ? pcForm : Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: form))))),
+          Positioned(left: at.dx - size / 2, top: at.dy - size / 2, child: Mark(size, onLight: lightMode.value ? t : 0)),
           // The name travels with the logo on PC and fades out on the phone.
           Positioned(
               left: at.dx - Wordmark.width / 2,
               top: at.dy + size / 2 + 20 - 4 * t,
-              child: Opacity(opacity: pc ? 1 : (1 - t * 2).clamp(0.0, 1.0), child: Transform.scale(scale: scale, alignment: Alignment.topCenter, child: const Wordmark()))),
-          if (pc) Positioned(left: 40, width: 300, bottom: 48, child: enter(2, link())),
+              child: Opacity(opacity: pc ? 1 : (1 - t * 2).clamp(0.0, 1.0), child: Transform.scale(scale: scale, alignment: Alignment.topCenter, child: Wordmark(onLight: lightMode.value ? t : 0)))),
+          if (pc) Positioned(left: 36, width: 288, top: box.maxHeight / 2 + 147, child: enter(2, link())),
         ]);
       });
     });

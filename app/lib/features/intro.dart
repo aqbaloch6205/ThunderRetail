@@ -49,7 +49,7 @@ class _IntroState extends State<Intro> with SingleTickerProviderStateMixin {
                   glow(mid, 260, .45 * part(.28, .5)),
                   Positioned.fill(child: CustomPaint(painter: _Paint(c.value, part))),
                   Positioned(left: mid.dx - Wordmark.width / 2, top: mid.dy + 120 + 16 * (1 - part(.44, .66)), child: Wordmark(name: part(.44, .66), sub: part(.56, .74), shine: part(.64, .9, Curves.easeInOut))),
-                  Positioned(left: mid.dx - 90, bottom: 56, child: Opacity(opacity: bar, child: SizedBox(width: 180, child: LinearProgressIndicator(minHeight: 3, value: part(.4, .9, Curves.easeInOut), backgroundColor: line, borderRadius: BorderRadius.circular(2))))),
+                  Positioned(left: mid.dx - 90, bottom: 56, child: Opacity(opacity: bar, child: SizedBox(width: 180, child: LinearProgressIndicator(minHeight: 3, value: part(.4, .9, Curves.easeInOut), backgroundColor: const Color(0xFF22302B), borderRadius: BorderRadius.circular(2))))),
                 ]);
               }))));
 }

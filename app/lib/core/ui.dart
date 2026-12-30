@@ -1,8 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const green = Color(0xFF10B981), mint = Color(0xFF5EF2C8), ink = Color(0xFF04241A), panel = Color(0xFF111816),
-    line = Color(0xFF22302B), muted = Color(0xFFA9B8B3), red = Color(0xFFFF8A80), amber = Color(0xFFFEBC2E);
+/// Same in both modes (brand colours).
+const green = Color(0xFF10B981), mint = Color(0xFF5EF2C8), ink = Color(0xFF04241A), forest = Color(0xFF047857);
+
+/// Light / dark mode, saved like the language.
+final lightMode = ValueNotifier(false);
+Future<void> setLight(bool v) async {
+  lightMode.value = v;
+  (await SharedPreferences.getInstance()).setBool('light', v);
+}
+
+Color _pick(int light, int dark) => Color(lightMode.value ? light : dark);
+Color get panel => _pick(0xFFFFFFFF, 0xFF111816);
+Color get fieldFill => _pick(0xFFF7F8FA, 0xFF111816);
+Color get chip => _pick(0xFFE4E7EB, 0xFF1F2A27);
+Color get line => _pick(0xFFE1E4E8, 0xFF22302B);
+Color get strong => _pick(0xFF111418, 0xFFFFFFFF);
+Color get muted => _pick(0xFF5C6670, 0xFFA9B8B3);
+Color get accent => _pick(0xFF047857, 0xFF5EF2C8);
+Color get red => _pick(0xFFC62828, 0xFFFF8A80);
+Color get amber => _pick(0xFF9A5B00, 0xFFFEBC2E);
 
 final urdu = ValueNotifier(false);
 String tr(String en, String ur) => urdu.value ? ur : en;
@@ -11,19 +29,61 @@ Future<void> setUrdu(bool v) async {
   (await SharedPreferences.getInstance()).setBool('urdu', v);
 }
 
-/// One gradient behind the whole window, so no panel edge shows.
-const backdrop = BoxDecoration(gradient: RadialGradient(center: Alignment(-.7, -.7), radius: 1.3, colors: [Color(0xFF0B3D2E), Color(0xFF050506)]));
+/// One background behind the whole window: flat grey in light, gradient in dark.
+BoxDecoration get backdrop => lightMode.value
+    ? const BoxDecoration(color: Color(0xFFF1F2F5))
+    : const BoxDecoration(gradient: RadialGradient(center: Alignment(-.7, -.7), radius: 1.3, colors: [Color(0xFF0B3D2E), Color(0xFF050506)]));
 
 Widget card(Widget child) => Container(
     padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18), border: Border.all(color: line)),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(24), border: lightMode.value ? null : Border.all(color: line)),
     child: Material(type: MaterialType.transparency, child: child));
 
-Widget languageSwitch() => SegmentedButton<bool>(
-    showSelectedIcon: false,
-    segments: const [ButtonSegment(value: false, label: Text('English')), ButtonSegment(value: true, label: Text('Roman Urdu'))],
-    selected: {urdu.value},
-    onSelectionChanged: (s) => setUrdu(s.first));
+/// One segmented control for the whole app: sliding green pill, same colours in both modes.
+Widget segmented<T>(Map<T, String> items, T selected, ValueChanged<T> pick, {double? width, double height = 40}) {
+  final keys = items.keys.toList();
+  return Container(
+      width: width,
+      height: height,
+      padding: EdgeInsets.all(height < 40 ? 3 : 4),
+      decoration: BoxDecoration(color: chip, borderRadius: BorderRadius.circular(20)),
+      child: Stack(children: [
+        AnimatedAlign(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment(-1 + 2 * keys.indexOf(selected) / (keys.length - 1), 0),
+            child: FractionallySizedBox(widthFactor: 1 / keys.length, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(color: green, borderRadius: BorderRadius.circular(16))))),
+        Row(children: [
+          for (final k in keys)
+            Expanded(child: Semantics(selected: k == selected, button: true, child: Material(type: MaterialType.transparency, child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => pick(k),
+                child: Center(child: Text(items[k]!, style: TextStyle(fontSize: height < 40 ? 12 : 14, fontWeight: FontWeight.w600, color: k == selected ? ink : muted))))))),
+        ]),
+      ]));
+}
+
+/// For the top bar. Short labels on the phone.
+Widget languageSwitch({bool short = false}) => segmented<bool>({false: short ? 'EN' : 'English', true: short ? 'UR' : 'Roman Urdu'}, urdu.value, setUrdu, width: short ? 76 : 180, height: 28);
+
+/// Sun / moon switch for the top bar.
+Widget themeToggle() {
+  final on = lightMode.value;
+  return Semantics(
+      button: true,
+      label: on ? tr('Dark mode', 'Dark mode') : tr('Light mode', 'Light mode'),
+      child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setLight(!on),
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: 56,
+              height: 28,
+              padding: const EdgeInsets.all(3),
+              alignment: on ? Alignment.centerLeft : Alignment.centerRight,
+              decoration: BoxDecoration(color: chip, borderRadius: BorderRadius.circular(14)),
+              child: CircleAvatar(radius: 11, backgroundColor: green, child: Icon(on ? Icons.light_mode : Icons.dark_mode, size: 14, color: ink)))));
+}
 
 class Field {
   Field(this.label, this.help, this.check, {String text = '', this.secret = false, this.number = false, this.hint}) : hidden = secret, c = TextEditingController(text: text);
@@ -42,12 +102,12 @@ class Field {
   }
 
   /// No error until the user has typed in the field or left it.
-  Widget view(VoidCallback changed, {VoidCallback? onTap, IconData? icon, VoidCallback? onSubmit}) => Padding(
+  Widget view(VoidCallback changed, {VoidCallback? onTap, IconData? icon, VoidCallback? onSubmit, bool bare = false, bool autofocus = false, bool inside = false}) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: StatefulBuilder(builder: (_, redraw) {
         final error = touched ? check(c.text) : null;
         final good = ok && c.text.isNotEmpty;
-        OutlineInputBorder edge(Color color, [double width = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: color, width: width));
+        OutlineInputBorder edge(Color color, [double width = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: color, width: width));
         return Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -56,6 +116,7 @@ class Field {
             },
             child: TextField(
                 controller: c,
+                autofocus: autofocus,
                 obscureText: hidden,
                 readOnly: onTap != null,
                 onTap: onTap,
@@ -68,16 +129,17 @@ class Field {
                 },
                 decoration: InputDecoration(
                     prefixIcon: icon == null ? null : Icon(icon, size: 20),
-                    labelText: '${label()} *',
-                    hintText: hint?.call(),
-                    helperText: help(),
+                    labelText: bare ? null : '${label()} *',
+                    floatingLabelBehavior: inside ? FloatingLabelBehavior.always : null,
+                    hintText: inside ? help() : hint?.call(),
+                    helperText: bare || inside ? null : help(),
                     helperMaxLines: 2,
                     errorText: error,
                     errorMaxLines: 2,
                     filled: true,
-                    fillColor: panel,
-                    enabledBorder: edge(good ? green : line),
-                    focusedBorder: edge(mint, 2),
+                    fillColor: fieldFill,
+                    enabledBorder: edge(good && !bare && !inside ? green : line),
+                    focusedBorder: edge(accent, 2),
                     errorBorder: edge(red),
                     focusedErrorBorder: edge(red, 2),
                     suffixIcon: secret
@@ -98,23 +160,32 @@ String? whole(String v, int min, int max) {
 }
 
 class Mark extends StatelessWidget {
-  const Mark(this.size, {super.key});
+  const Mark(this.size, {super.key, this.onLight = 0});
   final double size;
+
+  /// 0 = white bolt and cross (dark backgrounds), 1 = deep green ones (light backgrounds).
+  final double onLight;
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _Mark());
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _Mark(onLight));
 }
 
 class _Mark extends CustomPainter {
+  _Mark(this.onLight);
+  final double onLight;
+
   @override
   void paint(Canvas c, Size s) {
     c.scale(s.width / 200);
     Path shape(List<double> p) => Path()..addPolygon([for (var i = 0; i < p.length; i += 2) Offset(p[i], p[i + 1])], true);
     c.drawPath(shape([100, 28, 176, 160, 138, 148, 100, 80, 62, 148, 24, 160]), Paint()..color = green);
-    final white = Paint()..color = Colors.white;
-    c.drawPath(shape([112, 68, 76, 122, 98, 122, 86, 174, 128, 108, 104, 108]), white);
+    final white = Paint()..color = Color.lerp(Colors.white, ink, onLight)!;
+    final bolt = shape([112, 68, 76, 122, 98, 122, 86, 174, 128, 108, 104, 108]);
+    // A thin gap in the page colour keeps the bolt crisp where it crosses the wing.
+    if (onLight > 0) c.drawPath(bolt, Paint()..style = PaintingStyle.stroke..strokeWidth = 10..color = const Color(0xFFF1F2F5).withOpacity(onLight));
+    c.drawPath(bolt, white);
     c.drawPath(shape([150, 34, 166, 34, 166, 50, 182, 50, 182, 66, 166, 66, 166, 82, 150, 82, 150, 66, 134, 66, 134, 50, 150, 50]), white);
   }
 
   @override
-  bool shouldRepaint(_Mark old) => false;
+  bool shouldRepaint(_Mark old) => old.onLight != onLight;
 }

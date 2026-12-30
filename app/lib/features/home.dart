@@ -14,15 +14,15 @@ class Home extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context).width;
     final wide = screen < 600 ? (screen - 40) / 2 : 210.0;
     Widget stat(String name, Object value, Color color) => SizedBox(width: wide, child: card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(name, style: const TextStyle(color: muted)),
+          Text(name, style: TextStyle(color: muted)),
           FittedBox(fit: BoxFit.scaleDown, child: Text('$value', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: color))),
         ])));
     return ListView(children: [
       Wrap(spacing: 16, runSpacing: 16, children: [
-        stat(tr('Sales today', 'Aaj ki sale'), 'Rs ${today['total'] ?? 0}', mint),
-        stat(tr('Bills', 'Bills'), today['bills'] ?? 0, Colors.white),
-        stat(tr('Low stock', 'Kam stock'), low.length, low.isEmpty ? Colors.white : amber),
-        stat(tr('Expired or within 60 days', 'Expired ya 60 din me'), expiring.length, expiring.isEmpty ? Colors.white : red),
+        stat(tr('Sales today', 'Aaj ki sale'), 'Rs ${today['total'] ?? 0}', accent),
+        stat(tr('Bills', 'Bills'), today['bills'] ?? 0, strong),
+        stat(tr('Low stock', 'Kam stock'), low.length, low.isEmpty ? strong : amber),
+        stat(tr('Expired or within 60 days', 'Expired ya 60 din me'), expiring.length, expiring.isEmpty ? strong : red),
       ]),
       const SizedBox(height: 16),
       Wrap(spacing: 12, children: [

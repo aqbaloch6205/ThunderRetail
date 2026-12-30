@@ -45,6 +45,10 @@ jobs:
       - run: flutter create --platforms=android,windows --org com.rt . && rm -rf test
         shell: bash
         working-directory: app
+      - if: matrix.build == 'windows'
+        run: grep -q 'size(1280, 720)' windows/runner/main.cpp && sed -i 's/size(1280, 720)/size(1100, 660)/' windows/runner/main.cpp
+        shell: bash
+        working-directory: app
       - if: matrix.build == 'apk'
         run: sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/><application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
         working-directory: app

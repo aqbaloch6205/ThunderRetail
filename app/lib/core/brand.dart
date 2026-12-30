@@ -11,19 +11,23 @@ Widget glow(Offset at, double radius, double alpha) => Positioned.fromRect(
     child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [green.withOpacity(alpha), green.withOpacity(0)])))));
 
 class Wordmark extends StatelessWidget {
-  const Wordmark({super.key, this.name = 1, this.sub = 1, this.shine = 1});
+  const Wordmark({super.key, this.name = 1, this.sub = 1, this.shine = 1, this.onLight = 0});
   final double name, sub, shine;
+
+  /// 0 = white text for dark backgrounds, 1 = dark text for light ones.
+  final double onLight;
   static const width = 340.0, height = 80.0;
 
   @override
   Widget build(BuildContext context) {
     final x = -2 + 4 * shine;
+    final base = Color.lerp(Colors.white, ink, onLight)!, tint = Color.lerp(mint, forest, onLight)!;
     return SizedBox(width: width, height: height, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topCenter, child: Column(children: [
       Opacity(opacity: name, child: ShaderMask(
-          shaderCallback: (r) => LinearGradient(begin: Alignment(x - .5, 0), end: Alignment(x + .5, 0), colors: const [Colors.white, mint, Colors.white]).createShader(r),
+          shaderCallback: (r) => LinearGradient(begin: Alignment(x - .5, 0), end: Alignment(x + .5, 0), colors: [base, tint, base]).createShader(r),
           child: Text('RT THUNDER', style: GoogleFonts.spaceGrotesk(fontSize: 34, height: 1.2, fontWeight: FontWeight.bold, letterSpacing: 10 - 8 * name, color: Colors.white)))),
       const SizedBox(height: 6),
-      Opacity(opacity: sub, child: Text('RETAIL', style: GoogleFonts.spaceGrotesk(fontSize: 16, height: 1.2, letterSpacing: 10, color: mint))),
+      Opacity(opacity: sub, child: Text('RETAIL', style: GoogleFonts.spaceGrotesk(fontSize: 16, height: 1.2, letterSpacing: 10, color: tint))),
     ])));
   }
 }
