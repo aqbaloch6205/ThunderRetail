@@ -19,10 +19,11 @@ jobs:
   app:
     needs: server-test
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {os: ubuntu-latest, build: apk, out: app/build/app/outputs/flutter-apk/app-release.apk}
-          - {os: windows-latest, build: windows, out: app/build/windows/x64/runner/Release}
+          - {os: windows-2022, build: windows, out: app/build/windows/x64/runner/Release}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
