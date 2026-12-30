@@ -46,7 +46,7 @@ class _BillingState extends State<Billing> {
     final shown = widget.items.where((x) => cart.containsKey(x['id']) || x['qty'] > 0 && x['days'] >= 0 && x['name'].toLowerCase().contains(query));
     final total = widget.items.fold<double>(0, (s, x) => s + (cart[x['id']] ?? 0) * x['price']);
     final list = card(Column(children: [
-      TextField(decoration: InputDecoration(labelText: tr('Search medicine', 'Medicine talash karein'), helperText: tr('Press + to add to the bill.', 'Bill me daalne ke liye + dabayein.')), onChanged: (v) => setState(() => query = v.toLowerCase())),
+      TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: tr('Search medicine', 'Medicine talash karein'), helperText: tr('Press + to add to the bill.', 'Bill me daalne ke liye + dabayein.')), onChanged: (v) => setState(() => query = v.toLowerCase())),
       Expanded(child: ListView(children: [
         for (final x in shown)
           ListTile(title: Text(x['name']), subtitle: Text('Batch ${x['batch']} · Rs ${x['price']} · Stock ${x['qty']}'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -58,7 +58,7 @@ class _BillingState extends State<Billing> {
     ]));
     final bill = card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text('Total  Rs ${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: mint)),
-      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.'), style: const TextStyle(color: amber)),
+      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.'), style: const TextStyle(color: muted)),
       const SizedBox(height: 12),
       SegmentedButton<String>(showSelectedIcon: false, segments: [for (final p in ['Cash', 'UPI', 'Card']) ButtonSegment(value: p, label: Text(p))], selected: {pay}, onSelectionChanged: (s) => setState(() { pay = s.first; ref = null; })),
       const SizedBox(height: 12),

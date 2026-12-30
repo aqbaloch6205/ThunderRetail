@@ -26,25 +26,66 @@ Widget languageSwitch() => SegmentedButton<bool>(
     onSelectionChanged: (s) => setUrdu(s.first));
 
 class Field {
-  Field(this.label, this.help, this.check, {String text = '', this.secret = false}) : c = TextEditingController(text: text);
+  Field(this.label, this.help, this.check, {String text = '', this.secret = false, this.number = false, this.hint}) : hidden = secret, c = TextEditingController(text: text);
   final String Function() label, help;
+  final String Function()? hint;
   final String? Function(String) check;
-  final bool secret;
+  final bool secret, number;
+  bool hidden, touched = false;
   final TextEditingController c;
   String get value => c.text.trim();
   bool get ok => check(c.text) == null;
 
+  void reset() {
+    c.clear();
+    touched = false;
+  }
+
+  /// No error until the user has typed in the field or left it.
   Widget view(VoidCallback changed, {VoidCallback? onTap}) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
-          controller: c,
-          obscureText: secret,
-          readOnly: onTap != null,
-          onTap: onTap,
-          onChanged: (_) => changed(),
-          autovalidateMode: AutovalidateMode.always,
-          validator: (v) => check(v ?? ''),
-          decoration: InputDecoration(labelText: '${label()} *', helperText: help(), filled: true, fillColor: panel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))));
+      padding: const EdgeInsets.only(bottom: 12),
+      child: StatefulBuilder(builder: (_, redraw) {
+        final error = touched ? check(c.text) : null;
+        final good = ok && c.text.isNotEmpty;
+        OutlineInputBorder edge(Color color, [double width = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: color, width: width));
+        return Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: (focused) {
+              if (!focused && onTap == null) redraw(() => touched = true);
+            },
+            child: TextField(
+                controller: c,
+                obscureText: hidden,
+                readOnly: onTap != null,
+                onTap: onTap,
+                keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
+                onChanged: (_) {
+                  touched = true;
+                  changed();
+                },
+                decoration: InputDecoration(
+                    labelText: '${label()} *',
+                    hintText: hint?.call(),
+                    helperText: help(),
+                    helperMaxLines: 2,
+                    errorText: error,
+                    errorMaxLines: 2,
+                    filled: true,
+                    fillColor: panel,
+                    enabledBorder: edge(good ? green : line),
+                    focusedBorder: edge(mint, 2),
+                    errorBorder: edge(red),
+                    focusedErrorBorder: edge(red, 2),
+                    suffixIcon: secret
+                        ? IconButton(
+                            tooltip: hidden ? tr('Show password', 'Password dikhayein') : tr('Hide password', 'Password chhupayein'),
+                            icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            onPressed: () => redraw(() => hidden = !hidden))
+                        : good
+                            ? const Icon(Icons.check_circle, color: green)
+                            : null)));
+      }));
 }
 
 String? required(String v) => v.trim().isEmpty ? tr('This field is required.', 'Ye field zaroori hai.') : null;

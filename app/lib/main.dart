@@ -27,7 +27,11 @@ Future<void> main() async {
       valueListenable: urdu,
       builder: (_, __, ___) => MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: theme.copyWith(textTheme: GoogleFonts.interTextTheme(theme.textTheme)),
+          theme: theme.copyWith(
+              textTheme: GoogleFonts.interTextTheme(theme.textTheme),
+              filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
+              outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48), side: const BorderSide(color: line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
+              snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating)),
           builder: (_, child) => Platform.isWindows ? DragToResizeArea(child: child!) : child!,
           home: Shell())));
 }
@@ -39,7 +43,8 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  bool intro = true, needSetup = false;
+  bool intro = true, loaded = false, fromIntro = true;
+  bool needSetup = !Platform.isWindows && Api.code.isEmpty;
   int tab = 0;
   List items = [];
   Map today = {}, pair = {};
@@ -48,15 +53,19 @@ class _ShellState extends State<Shell> {
   @override
   void initState() {
     super.initState();
-    load();
+    if (needSetup) {
+      loaded = true;
+    } else {
+      load();
+    }
   }
 
   Future<void> load() async {
     try {
       final a = await Api.call('items'), b = await Api.call('today'), c = await Api.call('pair');
-      if (mounted) setState(() { items = a; today = b; pair = c; error = ''; needSetup = false; });
+      if (mounted) setState(() { items = a; today = b; pair = c; error = ''; needSetup = false; loaded = true; fromIntro = false; });
     } catch (e) {
-      if (mounted) setState(() { error = '$e'; needSetup = e is ApiError && (e.status == 401 || e.status == 409); });
+      if (mounted) setState(() { error = '$e'; needSetup = needSetup || e is ApiError && (e.status == 401 || e.status == 409); loaded = true; });
     }
   }
 
@@ -84,7 +93,13 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     if (intro) return Intro(done: () => setState(() => intro = false));
-    if (needSetup) return frame(Setup(done: load));
+    if (!loaded) {
+      return frame(LayoutBuilder(builder: (_, box) => ColoredBox(color: const Color(0xFF050506), child: Stack(children: [
+        Positioned(left: box.maxWidth / 2 - 100, top: box.maxHeight * .4 - 100, child: const Mark(200)),
+        Positioned(left: box.maxWidth / 2 - 18, top: box.maxHeight * .4 + 130, child: const SizedBox.square(dimension: 36, child: CircularProgressIndicator(strokeWidth: 3))),
+      ]))));
+    }
+    if (needSetup) return frame(Setup(done: load, animate: fromIntro));
     final names = [tr('Home', 'Home'), tr('Billing', 'Billing'), tr('Stock', 'Stock'), tr('Reports', 'Reports'), tr('Settings', 'Settings')];
     const icons = [Icons.home_outlined, Icons.receipt_long_outlined, Icons.inventory_2_outlined, Icons.bar_chart, Icons.settings_outlined];
     final pages = IndexedStack(index: tab, children: [
@@ -94,7 +109,7 @@ class _ShellState extends State<Shell> {
       card(Center(child: Text(tr('Reports are coming in a later version.', 'Reports agle version me aayengi.')))),
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('Language', 'Zaban')), const SizedBox(height: 8), languageSwitch(), const SizedBox(height: 16),
-        OutlinedButton(onPressed: () => setState(() => needSetup = true), child: Text(tr('Connection setup', 'Connection setup'))),
+        OutlinedButton(onPressed: () => setState(() { fromIntro = false; needSetup = true; }), child: Text(tr('Connection setup', 'Connection setup'))),
       ])),
     ]);
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
