@@ -42,7 +42,7 @@ class Field {
   }
 
   /// No error until the user has typed in the field or left it.
-  Widget view(VoidCallback changed, {VoidCallback? onTap}) => Padding(
+  Widget view(VoidCallback changed, {VoidCallback? onTap, IconData? icon, VoidCallback? onSubmit}) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: StatefulBuilder(builder: (_, redraw) {
         final error = touched ? check(c.text) : null;
@@ -59,12 +59,15 @@ class Field {
                 obscureText: hidden,
                 readOnly: onTap != null,
                 onTap: onTap,
+                textInputAction: onSubmit != null ? TextInputAction.done : icon != null ? TextInputAction.next : null,
+                onSubmitted: onSubmit == null ? null : (_) => onSubmit(),
                 keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
                 onChanged: (_) {
                   touched = true;
                   changed();
                 },
                 decoration: InputDecoration(
+                    prefixIcon: icon == null ? null : Icon(icon, size: 20),
                     labelText: '${label()} *',
                     hintText: hint?.call(),
                     helperText: help(),

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 import 'core/api.dart';
+import 'core/brand.dart';
 import 'core/ui.dart';
 import 'features/billing.dart';
 import 'features/home.dart';
@@ -94,10 +95,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     if (intro) return Intro(done: () => setState(() => intro = false));
     if (!loaded) {
-      return frame(LayoutBuilder(builder: (_, box) => ColoredBox(color: const Color(0xFF050506), child: Stack(children: [
-        Positioned(left: box.maxWidth / 2 - 100, top: box.maxHeight * .4 - 100, child: const Mark(200)),
-        Positioned(left: box.maxWidth / 2 - 18, top: box.maxHeight * .4 + 130, child: const SizedBox.square(dimension: 36, child: CircularProgressIndicator(strokeWidth: 3))),
-      ]))));
+      return frame(const BrandStill());
     }
     if (needSetup) return frame(Setup(done: load, animate: fromIntro));
     final names = [tr('Home', 'Home'), tr('Billing', 'Billing'), tr('Stock', 'Stock'), tr('Reports', 'Reports'), tr('Settings', 'Settings')];

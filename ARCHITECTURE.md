@@ -22,7 +22,7 @@ Login/roles, bill print, barcode, return, purchase, udhaar, reports, backup, ins
 
 ## Brand (owner approved, bina pooche mat badlo)
 - Logo F: green wing, safed bolt, chhota medical cross, kaala background. Icons: app/branding (CI lagata hai).
-- Intro: app/lib/features/intro.dart, har start par: streaks, wing upar se, glowing bolt neeche se, flash + rings, cross, naam shine, loading bar.
+- Intro: app/lib/features/intro.dart, har start par: streaks, wing upar se, glowing bolt neeche se, flash + rings, cross, naam shine, loading bar. Tap se skip. Intro -> setup me logo/naam ki jagah core/brand.dart tay karta hai.
 
 ## UI language and forms
 - Instructions default to English, with a Roman Urdu option (saved setting). No hard-coded UI text in widgets.
