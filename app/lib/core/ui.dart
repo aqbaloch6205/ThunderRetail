@@ -88,7 +88,7 @@ class Field {
       }));
 }
 
-String? required(String v) => v.trim().isEmpty ? tr('This field is required.', 'Ye field zaroori hai.') : null;
+String? notEmpty(String v) => v.trim().isEmpty ? tr('This field is required.', 'Ye field zaroori hai.') : null;
 String? whole(String v, int min, int max) {
   final n = int.tryParse(v.trim());
   return n == null || n < min || n > max ? tr('Enter a whole number from $min to $max.', '$min se $max tak poora number likhein.') : null;

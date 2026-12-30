@@ -13,9 +13,9 @@ class Stock extends StatefulWidget {
 class _StockState extends State<Stock> {
   static const keys = ['name', 'batch', 'expiry', 'price', 'qty'];
   late final fields = [
-    Field(() => tr('Medicine name', 'Medicine ka naam'), () => tr('As printed on the pack.', 'Jaise pack par likha hai.'), required, hint: () => tr('e.g. Paracetamol 500mg', 'Misal: Paracetamol 500mg')),
-    Field(() => 'Batch', () => tr('Batch number on the pack.', 'Pack wala batch number.'), required, hint: () => tr('e.g. AB1234', 'Misal: AB1234')),
-    Field(() => tr('Expiry date', 'Expiry date'), () => tr('Tap to choose.', 'Chunne ke liye dabayein.'), required),
+    Field(() => tr('Medicine name', 'Medicine ka naam'), () => tr('As printed on the pack.', 'Jaise pack par likha hai.'), notEmpty, hint: () => tr('e.g. Paracetamol 500mg', 'Misal: Paracetamol 500mg')),
+    Field(() => 'Batch', () => tr('Batch number on the pack.', 'Pack wala batch number.'), notEmpty, hint: () => tr('e.g. AB1234', 'Misal: AB1234')),
+    Field(() => tr('Expiry date', 'Expiry date'), () => tr('Tap to choose.', 'Chunne ke liye dabayein.'), notEmpty),
     Field(() => tr('Sale price (Rs)', 'Bechne ki qeemat (Rs)'), () => tr('Per unit', 'Fi unit'),
         (v) => RegExp(r'^\d{1,9}(\.\d{1,2})?$').hasMatch(v.trim()) ? null : tr('Enter a price, up to 2 decimals.', 'Qeemat likhein, 2 decimal tak.'), number: true, hint: () => tr('e.g. 25.50', 'Misal: 25.50')),
     Field(() => tr('Quantity', 'Tadaad'), () => tr('Units received', 'Kitne units aaye'), (v) => whole(v, 0, 1000000), number: true, hint: () => tr('e.g. 100', 'Misal: 100')),

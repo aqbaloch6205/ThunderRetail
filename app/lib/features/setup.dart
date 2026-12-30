@@ -36,15 +36,15 @@ class _SetupState extends State<Setup> with SingleTickerProviderStateMixin {
 
   late final fields = pc
       ? [
-          Field(() => 'Host', () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.'), required, text: 'localhost'),
+          Field(() => 'Host', () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.'), notEmpty, text: 'localhost'),
           Field(() => 'Port', () => tr('PostgreSQL default: 5432', 'PostgreSQL ka default: 5432'), (v) => whole(v, 1, 65535), text: '5432', number: true, hint: () => tr('e.g. 5432', 'Misal: 5432')),
           Field(() => tr('Database name', 'Database ka naam'), () => tr('Created if it does not exist.', 'Na ho to khud ban jayega.'),
               (v) => RegExp(r'^[A-Za-z_]\w*$').hasMatch(v.trim()) ? null : tr('Use letters, numbers and _ only.', 'Sirf letters, numbers aur _ likhein.'), text: 'rt_thunder'),
-          Field(() => tr('Username', 'Username'), () => tr('PostgreSQL user', 'PostgreSQL ka user'), required, text: 'postgres'),
-          Field(() => tr('Password', 'Password'), () => tr('Set during PostgreSQL install.', 'Jo install ke waqt rakha tha.'), required, secret: true),
+          Field(() => tr('Username', 'Username'), () => tr('PostgreSQL user', 'PostgreSQL ka user'), notEmpty, text: 'postgres'),
+          Field(() => tr('Password', 'Password'), () => tr('Set during PostgreSQL install.', 'Jo install ke waqt rakha tha.'), notEmpty, secret: true),
         ]
       : [
-          Field(() => tr('PC IP address', 'PC ka IP'), () => tr('Shown on the PC home screen.', 'PC ki home screen par likha hai.'), required, hint: () => tr('e.g. 192.168.1.10', 'Misal: 192.168.1.10')),
+          Field(() => tr('PC IP address', 'PC ka IP'), () => tr('Shown on the PC home screen.', 'PC ki home screen par likha hai.'), notEmpty, hint: () => tr('e.g. 192.168.1.10', 'Misal: 192.168.1.10')),
           Field(() => 'Port', () => tr('Default: 8080', 'Default: 8080'), (v) => whole(v, 1, 65535), text: '8080', number: true, hint: () => tr('e.g. 8080', 'Misal: 8080')),
           Field(() => tr('Pairing code', 'Pairing code'), () => tr('6 digits shown on the PC.', 'PC par dikhne wale 6 hindse.'),
               (v) => RegExp(r'^\d{6}$').hasMatch(v.trim()) ? null : tr('Enter all 6 digits.', 'Poore 6 hindse likhein.'), number: true, hint: () => tr('e.g. 123456', 'Misal: 123456')),
