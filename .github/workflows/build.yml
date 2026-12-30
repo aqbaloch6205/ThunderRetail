@@ -1,0 +1,48 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  server-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: test}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt && python -m pytest
+        working-directory: server
+        env: {TEST_DB_URL: 'postgresql+psycopg://postgres:test@localhost/postgres'}
+  app:
+    needs: server-test
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-latest, build: apk, out: app/build/app/outputs/flutter-apk/app-release.apk}
+          - {os: windows-latest, build: windows, out: app/build/windows/x64/runner/Release}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.27.4'}
+      - run: flutter create --platforms=android,windows --org com.rt . && rm -rf test
+        shell: bash
+        working-directory: app
+      - if: matrix.build == 'apk'
+        run: sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/><application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+        working-directory: app
+      - run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp branding/$d.png android/app/src/main/res/mipmap-$d/ic_launcher.png; done
+          sed -i 's/android:label="[^"]*"/android:label="RT Thunder Retail"/' android/app/src/main/AndroidManifest.xml
+          cp branding/app_icon.ico windows/runner/resources/app_icon.ico
+        shell: bash
+        working-directory: app
+      - run: flutter build ${{ matrix.build }} --release
+        working-directory: app
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.build }}', path: '${{ matrix.out }}'}
