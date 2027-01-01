@@ -123,8 +123,9 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
     final a = CurvedAnimation(parent: move, curve: Interval(.5 + n * .09, min(1, .88 + n * .09), curve: Curves.easeOutCubic));
     return FadeTransition(
         opacity: a,
-        child: SlideTransition(position: Tween(begin: const Offset(0, .1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic))),
-        child: child);
+        child: SlideTransition(
+            position: Tween(begin: const Offset(0, .1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+            child: child));
   }
 
   Widget section(String title, List<Widget> children) => Padding(
