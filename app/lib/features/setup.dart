@@ -42,18 +42,18 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
 
   late final fields = pc
       ? [
-          Field(() => tr('Server', 'Server'), () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.'), notEmpty, text: 'localhost'),
-          Field(() => 'Port', () => tr('Default: 5432', 'Default: 5432'), (v) => whole(v, 1, 65535), text: '5432', number: true),
-          Field(() => tr('Database name', 'Database ka naam'), () => tr('Created if it does not exist.', 'Na ho to khud ban jayega.'),
-              (v) => RegExp(r'^[A-Za-z_]\w*$').hasMatch(v.trim()) ? null : tr('Use letters, numbers and _ only.', 'Sirf letters, numbers aur _ likhein.'), text: 'rt_thunder'),
-          Field(() => tr('Username', 'Username'), () => tr('PostgreSQL user', 'PostgreSQL ka user'), notEmpty, text: 'postgres'),
-          Field(() => tr('Password', 'Password'), () => tr('Set during PostgreSQL install.', 'Jo install ke waqt rakha tha.'), notEmpty, secret: true),
+          Field(() => tr('Server', 'Server', 'سرور'), () => tr('Use localhost if the database is on this PC.', 'Database isi PC par ho to localhost likhein.', 'اگر ڈیٹا بیس اس ہی پی سی پر ہے تو localhost لکھیں۔'), notEmpty, text: 'localhost'),
+          Field(() => 'Port', () => tr('Default: 5432', 'Default: 5432', 'ڈیفالٹ: 5432'), (v) => whole(v, 1, 65535), text: '5432', number: true),
+          Field(() => tr('Database name', 'Database ka naam', 'ڈیٹا بیس کا نام'), () => tr('Created if it does not exist.', 'Na ho to khud ban jayega.', 'اگر موجود نہیں تو خود بنا دیا جائے گا۔'),
+              (v) => RegExp(r'^[A-Za-z_]\w*$').hasMatch(v.trim()) ? null : tr('Use letters, numbers and _ only.', 'Sirf letters, numbers aur _ likhein.', 'صرف حروف، اعداد اور _ استعمال کیں۔'), text: 'rt_thunder'),
+          Field(() => tr('Username', 'Username', 'صارفین کا نام'), () => tr('PostgreSQL user', 'PostgreSQL ka user', 'PostgreSQL صارف'), notEmpty, text: 'postgres'),
+          Field(() => tr('Password', 'Password', 'پاس ورڈ'), () => tr('Set during PostgreSQL install.', 'Jo install ke waqt rakha tha.', 'PostgreSQL انسٹال کے وقت رکھا گیا تھا۔'), notEmpty, secret: true),
         ]
       : [
-          Field(() => tr('PC IP address', 'PC ka IP'), () => tr('Shown on the PC home screen.', 'PC ki home screen par likha hai.'), notEmpty, hint: () => tr('e.g. 192.168.1.10', 'Misal: 192.168.1.10')),
-          Field(() => 'Port', () => tr('Default: 8080', 'Default: 8080'), (v) => whole(v, 1, 65535), text: '8080', number: true),
-          Field(() => tr('Pairing code', 'Pairing code'), () => tr('6 digits shown on the PC.', 'PC par dikhne wale 6 hindse.'),
-              (v) => RegExp(r'^\d{6}$').hasMatch(v.trim()) ? null : tr('Enter all 6 digits.', 'Poore 6 hindse likhein.'), number: true, hint: () => tr('e.g. 123456', 'Misal: 123456')),
+          Field(() => tr('PC IP address', 'PC ka IP', 'پی سی کا آئی پی پتہ'), () => tr('Shown on the PC home screen.', 'PC ki home screen par likha hai.', 'PC کی ہوم اسکرین پر دکھایا جاتا ہے۔'), notEmpty, hint: () => tr('e.g. 192.168.1.10', 'Misal: 192.168.1.10', 'مثلاً: 192.168.1.10')),
+          Field(() => 'Port', () => tr('Default: 8080', 'Default: 8080', 'ڈیفالٹ: 8080'), (v) => whole(v, 1, 65535), text: '8080', number: true),
+          Field(() => tr('Pairing code', 'Pairing code', 'پیرنگ کوڈ'), () => tr('6 digits shown on the PC.', 'PC par dikhne wale 6 hindse.', 'PC پر دکھانے والی 6 ہندسے۔'),
+              (v) => RegExp(r'^\d{6}$').hasMatch(v.trim()) ? null : tr('Enter all 6 digits.', 'Poore 6 hindse likhein.', 'تمام 6 ہندسے لکھیں۔'), number: true, hint: () => tr('e.g. 123456', 'Misal: 123456', 'مثلاً: 123456')),
         ];
 
   bool get ready => !busy && fields.every((f) => f.ok);
@@ -62,29 +62,29 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
   String get hintLine {
     final missing = [for (final f in fields) if (!f.ok) f.label()];
     return missing.isEmpty
-        ? tr('All set. Test the connection or save.', 'Sab tayyar. Connection test karein ya save karein.')
-        : tr('Still needed: ${missing.join(', ')}', 'Abhi baaki: ${missing.join(', ')}');
+        ? tr('All set. Test the connection or save.', 'Sab tayyar. Connection test karein ya save karein.', 'تمام تیارہ۔ کنکشن ٹیسٹ کریں یا محفوظ کریں۔')
+        : tr('Still needed: ${missing.join(', ')}', 'Abhi baaki: ${missing.join(', ')}', 'ابھی باقی: ${missing.join(', ')}');
   }
 
   /// Turns a technical error into the next step to take.
   String why(Object e) {
     final m = '$e'.toLowerCase();
     if (e is ApiError) {
-      if (e.status == 429) return tr('Too many tries. Wait 1 minute.', 'Bohat koshishen ho gayin. 1 minute rukein.');
-      if (e.status == 401) return tr('Wrong pairing code. Check it on the PC.', 'Pairing code galat hai. PC par dekhein.');
-      if (m.contains('password authentication')) return tr('Wrong password or username. Use the one set during PostgreSQL install.', 'Password ya username galat hai. PostgreSQL install wala likhein.');
-      if (m.contains('refused') || m.contains('timeout')) return tr('PostgreSQL is not answering. Check that it is running, and check the port.', 'PostgreSQL jawab nahi de raha. Check karein ke chal raha hai, aur port bhi.');
-      return '${tr('Connection failed.', 'Connection nahi hua.')} $e';
+      if (e.status == 429) return tr('Too many tries. Wait 1 minute.', 'Bohat koshishen ho gayin. 1 minute rukein.', 'بہت کوششیں ہو گئیں۔ ایک منٹ رک دیں۔');
+      if (e.status == 401) return tr('Wrong pairing code. Check it on the PC.', 'Pairing code galat hai. PC par dekhein.', 'غلط پیرنگ کوڈ۔ PC پر جائیں اور چیک کریں۔');
+      if (m.contains('password authentication')) return tr('Wrong password or username. Use the one set during PostgreSQL install.', 'Password ya username galat hai. PostgreSQL install wala likhein.', 'غلط پاس ورڈ یا صارف کا نام۔ PostgreSQL انسٹال میں رکھا گیا لکھیں۔');
+      if (m.contains('refused') || m.contains('timeout')) return tr('PostgreSQL is not answering. Check that it is running, and check the port.', 'PostgreSQL jawab nahi de raha. Check karein ke chal raha hai, aur port bhi.', 'PostgreSQL جواب نہیں دے رہا۔ چیک کریں کہ چل رہا ہے، اور پورٹ بھی۔');
+      return '${tr('Connection failed.', 'Connection nahi hua.', 'کنکشن نہیں ہوا۔')} $e';
     }
     return pc
-        ? tr('Server is not running. Open start_server.bat, then try again.', 'Server band hai. start_server.bat chalayein, phir dobara koshish karein.')
-        : tr('Shop PC not found. Check Wi-Fi, IP and that the server is running.', 'Shop PC nahi mila. Wi-Fi, IP aur server check karein.');
+        ? tr('Server is not running. Open start_server.bat, then try again.', 'Server band hai. start_server.bat chalayein, phir dobara koshish karein.', 'سرور چل نہیں رہا۔ start_server.bat کھولیں، پھر دوبارہ کوشش کریں۔')
+        : tr('Shop PC not found. Check Wi-Fi, IP and that the server is running.', 'Shop PC nahi mila. Wi-Fi, IP aur server check karein.', 'شاپ پی سی نہیں ملا۔ واڈائی فائی، آئی پی اور سرور چیک کریں۔');
   }
 
   Future<void> run(bool save) async {
     if (!ready) return;
     FocusScope.of(context).unfocus();
-    setState(() { busy = true; failed = false; linked = false; status = () => tr('Connecting…', 'Connect ho raha hai…'); });
+    setState(() { busy = true; failed = false; linked = false; status = () => tr('Connecting…', 'Connect ho raha hai…', 'کنکشن ہو رہا ہے…'); });
     if (!MediaQuery.of(context).disableAnimations) pulse.repeat();
     final v = [for (final f in fields) f.value];
     try {
@@ -95,7 +95,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
         await Api.call('today');
       }
       if (!mounted) return;
-      setState(() { linked = true; status = () => tr('Connection successful.', 'Connection kamyab hai.'); });
+      setState(() { linked = true; status = () => tr('Connection successful.', 'Connection kamyab hai.', 'کنکشن کامیاب ہو گیا۔'); });
       pulse.reset();
       if (save) {
         await Future.delayed(const Duration(milliseconds: 900)); // let the success state be seen
@@ -186,7 +186,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
               child: Text(message, key: ValueKey(message), maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(color: failed ? red : linked ? accent : muted))))),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(flex: 2, child: OutlinedButton(onPressed: ready ? () => run(false) : null, child: Text(tr('Test connection', 'Connection test karein'), textAlign: TextAlign.center))),
+        Expanded(flex: 2, child: OutlinedButton(onPressed: ready ? () => run(false) : null, child: Text(tr('Test connection', 'Connection test karein', 'کنکشن ٹیسٹ'), textAlign: TextAlign.center))),
         const SizedBox(width: 12),
         Expanded(flex: 3, child: FilledButton(
             onPressed: ready ? () => run(true) : null,
@@ -194,7 +194,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
                 ? linked
                     ? const Icon(Icons.check_circle, color: green)
                     : const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
-                : Text(tr('Save and start', 'Save karke shuru karein'), textAlign: TextAlign.center))),
+                : Text(tr('Save and start', 'Save karke shuru karein', 'محفوظ کر کے شروع کریں'), textAlign: TextAlign.center))),
       ]),
     ]);
   }
@@ -207,7 +207,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
             section('Shop PC', [field(0, Icons.lan_outlined), field(1, Icons.numbers)]),
             section('Pairing', [field(2, Icons.key_outlined)]),
           ];
-    final title = pc ? tr('Database setup', 'Database setup') : tr('Connect to shop PC', 'Shop PC se jorein');
+    final title = pc ? tr('Database setup', 'Database setup', 'ڈیٹا بیس سیٹ اپ') : tr('Connect to shop PC', 'Shop PC se jorein', 'شاپ پی سی سے جہازریں');
     Widget input(int i) => Semantics(label: fields[i].label(), child: fields[i].view(() => setState(() { status = null; failed = false; linked = false; }),
         inside: true, autofocus: i == 4, onSubmit: i == 4 ? () => run(true) : null));
     final tone = failed ? red : linked || ready ? accent : muted;
@@ -224,7 +224,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
                         Expanded(child: Text(title, style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold))),
                       ])),
                       const SizedBox(height: 4),
-                      enter(0, Text(tr('First time only. Enter your PostgreSQL details.', 'Sirf pehli dafa. PostgreSQL ki details likhein.'), style: TextStyle(color: muted))),
+                      enter(0, Text(tr('First time only. Enter your PostgreSQL details.', 'Sirf pehli dafa. PostgreSQL ki details likhein.', 'صرف پہلی بار۔ اپنی PostgreSQL تفصیلات لکھیں۔'), style: TextStyle(color: muted))),
                       const SizedBox(height: 20),
                       if (pc) enter(1, card(Padding(padding: const EdgeInsets.only(top: 6), child: Column(children: [
                         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: input(0)), const SizedBox(width: 8), SizedBox(width: 130, child: input(1))]),
@@ -245,7 +245,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
                               style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), foregroundColor: accent, side: BorderSide(color: green.withOpacity(.45)), shape: const StadiumBorder()),
                               onPressed: ready ? () => run(false) : null,
                               icon: const Icon(Icons.bolt, size: 18),
-                              label: Text(tr('Test connection', 'Connection test karein'), textAlign: TextAlign.center))),
+                              label: Text(tr('Test connection', 'Connection test karein', 'کنکشن ٹیسٹ'), textAlign: TextAlign.center))),
                           const SizedBox(width: 8),
                           Expanded(flex: 3, child: FilledButton.icon(
                               style: FilledButton.styleFrom(minimumSize: const Size(64, 50), disabledBackgroundColor: green.withOpacity(.22), disabledForegroundColor: accent.withOpacity(.55), shape: const StadiumBorder()),
@@ -254,7 +254,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
                               icon: busy
                                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.5))
                                   : const Icon(Icons.arrow_forward, size: 18),
-                              label: Text(tr('Save and start', 'Save karke shuru karein'), textAlign: TextAlign.center))),
+                              label: Text(tr('Save and start', 'Save karke shuru karein', 'محفوظ کر کے شروع کریں'), textAlign: TextAlign.center))),
                         ]),
                       ])))),
                     ])))))));
@@ -265,7 +265,7 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 enter(0, Text(title, style: GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.bold))),
-                enter(0, Text(tr('Keep the phone and PC on the same Wi-Fi. All fields are required (*).', 'Phone aur PC ek hi Wi-Fi par rakhein. Tamam fields zaroori hain (*).'), style: TextStyle(color: muted))),
+                enter(0, Text(tr('Keep the phone and PC on the same Wi-Fi. All fields are required (*).', 'Phone aur PC ek hi Wi-Fi par rakhein. Tamam fields zaroori hain (*).', 'فون اور پی سی اسی واڈائی فائی پر رکھیں۔ تمام فیلڈ ضروری ہیں (*۔'), style: TextStyle(color: muted))),
                 const SizedBox(height: 18),
                 for (var i = 0; i < sections.length; i++) enter(i + 1, sections[i]),
               ]))),

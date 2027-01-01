@@ -18,7 +18,7 @@ import 'features/stock.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.load();
-  urdu.value = (await SharedPreferences.getInstance()).getBool('urdu') ?? false;
+  language.value = (await SharedPreferences.getInstance()).getInt('language') ?? 0;
   lightMode.value = (await SharedPreferences.getInstance()).getBool('light') ?? false;
   if (Platform.isWindows) {
     await windowManager.ensureInitialized();
@@ -33,7 +33,7 @@ Future<void> main() async {
     });
   }
   runApp(ListenableBuilder(
-      listenable: Listenable.merge([urdu, lightMode]),
+      listenable: Listenable.merge([language, lightMode]),
       builder: (_, __) {
         final mode = lightMode.value ? Brightness.light : Brightness.dark;
         final theme = ThemeData(brightness: mode, colorScheme: ColorScheme.fromSeed(seedColor: green, brightness: mode).copyWith(primary: lightMode.value ? forest : green, onPrimary: lightMode.value ? Colors.white : ink));
@@ -102,9 +102,9 @@ class _ShellState extends State<Shell> {
             if (Platform.isWindows) ...[
               const Positioned(left: 0, right: 360, top: 0, height: 40, child: DragToMoveArea(child: SizedBox.expand())),
               Positioned(right: 16, top: 10, child: Row(children: [
-                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
-                light(const Color(0xFFFEBC2E), tr('Minimize', 'Chhota karein'), windowManager.minimize),
-                light(const Color(0xFFFF5F57), tr('Close', 'Band karein'), windowManager.close),
+                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein', 'بڑا کریں'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
+                light(const Color(0xFFFEBC2E), tr('Minimize', 'Chhota karein', 'چھوٹا کریں'), windowManager.minimize),
+                light(const Color(0xFFFF5F57), tr('Close', 'Band karein', 'بند کریں'), windowManager.close),
               ])),
             ],
           ]))));
@@ -122,15 +122,15 @@ class _ShellState extends State<Shell> {
       Home(items: items, today: today, pair: pair, go: (i) => setState(() => tab = i)),
       Billing(items: items, changed: load),
       Stock(items: items, changed: load),
-      card(Center(child: Text(tr('Reports are coming in a later version.', 'Reports agle version me aayengi.')))),
+      card(Center(child: Text(tr('Reports are coming in a later version.', 'Reports agle version me aayengi.', 'ریپورٹ بعد کے ورژن میں آیں گے۔')))),
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        OutlinedButton(onPressed: () => setState(() { fromIntro = false; needSetup = true; }), child: Text(tr('Connection setup', 'Connection setup'))),
+        OutlinedButton(onPressed: () => setState(() { fromIntro = false; needSetup = true; }), child: Text(tr('Connection setup', 'Connection setup', 'کنکشن سیٹ اپ'))),
       ])),
     ]);
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Mark(40, onLight: lightMode.value ? 1 : 0), const SizedBox(width: 8), const Flexible(child: Text('RT THUNDER RETAIL', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold))), SizedBox(width: Platform.isWindows ? 0 : 146)]),
-      Row(children: [Text(names[tab], style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold)), IconButton(tooltip: tr('Refresh', 'Taza karein'), onPressed: load, icon: const Icon(Icons.refresh))]),
-      if (error.isNotEmpty) Text('${tr('Cannot reach the server', 'Server se rabta nahi')}: $error', style: TextStyle(color: red)),
+      Row(children: [Text(names[tab], style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold)), IconButton(tooltip: tr('Refresh', 'Taza karein', 'تازہ کریں'), onPressed: load, icon: const Icon(Icons.refresh))]),
+      if (error.isNotEmpty) Text('${tr('Cannot reach the server', 'Server se rabta nahi', 'سرور تک پہنچا نہیں سکیا')}: $error', style: TextStyle(color: red)),
       Expanded(child: pages),
     ]);
     if (!Platform.isWindows) {

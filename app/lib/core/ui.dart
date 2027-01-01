@@ -22,11 +22,16 @@ Color get accent => _pick(0xFF047857, 0xFF5EF2C8);
 Color get red => _pick(0xFFC62828, 0xFFFF8A80);
 Color get amber => _pick(0xFF9A5B00, 0xFFFEBC2E);
 
-final urdu = ValueNotifier(false);
-String tr(String en, String ur) => urdu.value ? ur : en;
-Future<void> setUrdu(bool v) async {
-  urdu.value = v;
-  (await SharedPreferences.getInstance()).setBool('urdu', v);
+/// 0 = English, 1 = Roman Urdu, 2 = Urdu script (Pakistan).
+final language = ValueNotifier(0);
+String tr(String en, String roman, [String? script]) => switch (language.value) {
+      1 => roman,
+      2 => script ?? roman,
+      _ => en,
+    };
+Future<void> setLanguage(int v) async {
+  language.value = v;
+  (await SharedPreferences.getInstance()).setInt('language', v);
 }
 
 /// One background behind the whole window: flat grey in light, gradient in dark.
@@ -64,14 +69,19 @@ Widget segmented<T>(Map<T, String> items, T selected, ValueChanged<T> pick, {dou
 }
 
 /// For the top bar. Short labels on the phone.
-Widget languageSwitch({bool short = false}) => segmented<bool>({false: short ? 'EN' : 'English', true: short ? 'UR' : 'Roman Urdu'}, urdu.value, setUrdu, width: short ? 76 : 180, height: 28);
+Widget languageSwitch({bool short = false}) => segmented<int>(
+    {0: short ? 'EN' : 'English', 1: short ? 'RO' : 'Roman Urdu', 2: short ? 'UR' : 'Urdu'},
+    language.value,
+    setLanguage,
+    width: short ? 110 : 240,
+    height: 28);
 
 /// Sun / moon switch for the top bar.
 Widget themeToggle() {
   final on = lightMode.value;
   return Semantics(
       button: true,
-      label: on ? tr('Dark mode', 'Dark mode') : tr('Light mode', 'Light mode'),
+      label: on ? tr('Dark mode', 'Dark mode', 'ڈارک موڈ') : tr('Light mode', 'Light mode', 'لائٹ موڈ'),
       child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => setLight(!on),

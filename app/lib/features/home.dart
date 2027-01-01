@@ -19,24 +19,24 @@ class Home extends StatelessWidget {
         ])));
     return ListView(children: [
       Wrap(spacing: 16, runSpacing: 16, children: [
-        stat(tr('Sales today', 'Aaj ki sale'), 'Rs ${today['total'] ?? 0}', accent),
-        stat(tr('Bills', 'Bills'), today['bills'] ?? 0, strong),
-        stat(tr('Low stock', 'Kam stock'), low.length, low.isEmpty ? strong : amber),
-        stat(tr('Expired or within 60 days', 'Expired ya 60 din me'), expiring.length, expiring.isEmpty ? strong : red),
+        stat(tr('Sales today', 'Aaj ki sale', 'آج کی فروخت'), 'Rs ${today['total'] ?? 0}', accent),
+        stat(tr('Bills', 'Bills', 'بل'), today['bills'] ?? 0, strong),
+        stat(tr('Low stock', 'Kam stock', 'کم اسٹاک'), low.length, low.isEmpty ? strong : amber),
+        stat(tr('Expired or within 60 days', 'Expired ya 60 din me', 'میعاد ختم یا 60 دن میں'), expiring.length, expiring.isEmpty ? strong : red),
       ]),
       const SizedBox(height: 16),
       Wrap(spacing: 12, children: [
-        FilledButton(onPressed: () => go(1), child: Text(tr('+ New bill', '+ Naya bill'))),
-        OutlinedButton(onPressed: () => go(2), child: Text(tr('+ Add stock', '+ Stock add karein'))),
+        FilledButton(onPressed: () => go(1), child: Text(tr('+ New bill', '+ Naya bill', '+ نیا بل'))),
+        OutlinedButton(onPressed: () => go(2), child: Text(tr('+ Add stock', '+ Stock add karein', '+ اسٹاک شامل کریں'))),
       ]),
       const SizedBox(height: 16),
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Needs attention', 'Tawajjo dein'), style: Theme.of(context).textTheme.titleLarge),
-        if (low.isEmpty && expiring.isEmpty) Text(tr('No alerts.', 'Koi alert nahi.')),
+        Text(tr('Needs attention', 'Tawajjo dein', 'توجہ کی ضرورت ہے'), style: Theme.of(context).textTheme.titleLarge),
+        if (low.isEmpty && expiring.isEmpty) Text(tr('No alerts.', 'Koi alert nahi.', 'کوئی اطلاعات نہیں۔')),
         for (final x in {...expiring, ...low})
           ListTile(title: Text(x['name']), subtitle: Text('Batch ${x['batch']} · Exp ${x['expiry']}', style: TextStyle(color: x['days'] < 60 ? red : amber)), trailing: Text('${x['qty']}')),
       ])),
-      if (pair['code'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText('${tr('To connect a phone', 'Phone jorne ke liye')}: IP ${pair['ip']} · Port ${pair['port']} · Code ${pair['code']}')),
+      if (pair['code'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText('${tr('To connect a phone', 'Phone jorne ke liye', 'فون کو جڑنے کے لیے')}: IP ${pair['ip']} · Port ${pair['port']} · Code ${pair['code']}')),
     ]);
   }
 }
