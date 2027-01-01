@@ -120,8 +120,11 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
 
   /// Entrance for the n-th block, after the logo has mostly arrived.
   Widget enter(int n, Widget child) {
-    final a = CurvedAnimation(parent: move, curve: Interval(.45 + n * .1, min(1, .75 + n * .1), curve: Curves.easeOutCubic));
-    return FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(a), child: child));
+    final a = CurvedAnimation(parent: move, curve: Interval(.5 + n * .09, min(1, .88 + n * .09), curve: Curves.easeOutCubic));
+    return FadeTransition(
+        opacity: a,
+        child: SlideTransition(position: Tween(begin: const Offset(0, .1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic))),
+        child: child);
   }
 
   Widget section(String title, List<Widget> children) => Padding(
@@ -136,14 +139,21 @@ class _SetupState extends State<Setup> with TickerProviderStateMixin {
   Widget link() {
     final color = failed ? red : linked ? accent : green;
     Widget node(IconData icon, String name, bool on) => Column(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(color: panel, shape: BoxShape.circle, border: Border.all(color: on ? color : line, width: 2)),
-              child: Icon(icon, size: 22, color: on ? color : muted)),
+          AnimatedScale(
+              scale: on ? 1.06 : 1,
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutBack,
+              child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: panel, shape: BoxShape.circle, border: Border.all(color: on ? color : line, width: 2), boxShadow: on ? [BoxShadow(color: color.withOpacity(.25), blurRadius: 12)] : null),
+                  child: Icon(icon, size: 22, color: on ? color : muted))),
           const SizedBox(height: 6),
-          Text(name, style: TextStyle(fontSize: 12, color: muted)),
+          AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 220),
+              style: TextStyle(fontSize: 12, color: on ? color : muted, fontWeight: on ? FontWeight.w600 : FontWeight.normal),
+              child: Text(name)),
         ]);
     Widget wire() => Expanded(child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 0, 6, 22),
