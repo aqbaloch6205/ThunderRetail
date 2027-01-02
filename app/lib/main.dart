@@ -103,7 +103,7 @@ class _ShellState extends State<Shell> {
             if (Platform.isWindows) ...[
               const Positioned(left: 0, right: 360, top: 0, height: 40, child: DragToMoveArea(child: SizedBox.expand())),
               Positioned(right: 16, top: 10, child: Row(children: [
-                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein', 'زیادہ کریں'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
+                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein', 'بڑا کریں'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
                 light(const Color(0xFFFEBC2E), tr('Minimize', 'Chhota karein', 'چھوٹا کریں'), windowManager.minimize),
                 light(const Color(0xFFFF5F57), tr('Close', 'Band karein', 'بند کریں'), windowManager.close),
               ])),
@@ -117,7 +117,7 @@ class _ShellState extends State<Shell> {
       return frame(const BrandStill());
     }
     if (needSetup) return frame(Setup(done: load, animate: fromIntro));
-    final names = [tr('Home', 'Home'), tr('Billing', 'Billing'), tr('Stock', 'Stock'), tr('Reports', 'Reports'), tr('Settings', 'Settings')];
+    final names = [tr('Home', 'Home', 'ہوم'), tr('Billing', 'Billing', 'بلنگ'), tr('Stock', 'Stock', 'اسٹاک'), tr('Reports', 'Reports', 'رپورٹ'), tr('Settings', 'Settings', 'سیٹنگز')];
     const icons = [Icons.home_outlined, Icons.receipt_long_outlined, Icons.inventory_2_outlined, Icons.bar_chart, Icons.settings_outlined];
     final pages = IndexedStack(index: tab, children: [
       Home(items: items, today: today, pair: pair, go: (i) => setState(() => tab = i)),
