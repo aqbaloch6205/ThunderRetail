@@ -18,8 +18,7 @@ import 'features/stock.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.load();
-  language.value = (await SharedPreferences.getInstance()).getInt('language') ?? 0;
-  lightMode.value = (await SharedPreferences.getInstance()).getBool('light') ?? false;
+    lightMode.value = (await SharedPreferences.getInstance()).getBool('light') ?? false;
   if (Platform.isWindows) {
     await windowManager.ensureInitialized();
     // Fit the usable screen (taskbar and Windows scaling included).
@@ -33,7 +32,7 @@ Future<void> main() async {
     });
   }
   runApp(ListenableBuilder(
-      listenable: Listenable.merge([language, lightMode]),
+      listenable: Listenable.merge([lightMode]),
       builder: (_, __) {
         final mode = lightMode.value ? Brightness.light : Brightness.dark;
         final theme = ThemeData(brightness: mode, colorScheme: ColorScheme.fromSeed(seedColor: green, brightness: mode).copyWith(primary: lightMode.value ? forest : green, onPrimary: lightMode.value ? Colors.white : ink));
@@ -99,7 +98,7 @@ class _ShellState extends State<Shell> {
           child: Stack(children: [
             Positioned.fill(child: child),
             // Top bar: language and theme switches, next to the window buttons on PC.
-            if (loaded) Positioned(right: Platform.isWindows ? 108 : 12, top: Platform.isWindows ? 10 : MediaQuery.paddingOf(context).top + 10, child: Row(mainAxisSize: MainAxisSize.min, children: [languageSwitch(short: !Platform.isWindows), const SizedBox(width: 10), themeToggle()])),
+            if (loaded) Positioned(right: Platform.isWindows ? 108 : 12, top: Platform.isWindows ? 10 : MediaQuery.paddingOf(context).top + 10, child: Row(mainAxisSize: MainAxisSize.min, children: [themeToggle()])),
             if (Platform.isWindows) ...[
               const Positioned(left: 0, right: 360, top: 0, height: 40, child: DragToMoveArea(child: SizedBox.expand())),
               Positioned(right: 16, top: 10, child: Row(children: [

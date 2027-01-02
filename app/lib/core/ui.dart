@@ -22,17 +22,8 @@ Color get accent => _pick(0xFF047857, 0xFF5EF2C8);
 Color get red => _pick(0xFFC62828, 0xFFFF8A80);
 Color get amber => _pick(0xFF9A5B00, 0xFFFEBC2E);
 
-/// 0 = English, 1 = Roman Urdu, 2 = Urdu script (Pakistan).
-final language = ValueNotifier(0);
-String tr(String en, String roman, [String? script]) => switch (language.value) {
-      1 => roman,
-      2 => script ?? roman,
-      _ => en,
-    };
-Future<void> setLanguage(int v) async {
-  language.value = v;
-  (await SharedPreferences.getInstance()).setInt('language', v);
-}
+/// Translation disabled for now; always English.
+String tr(String en, [String? roman, String? script]) => en;
 
 /// One background behind the whole window: flat grey in light, gradient in dark.
 BoxDecoration get backdrop => lightMode.value
@@ -68,13 +59,7 @@ Widget segmented<T>(Map<T, String> items, T selected, ValueChanged<T> pick, {dou
       ]));
 }
 
-/// For the top bar. Short labels on the phone.
-Widget languageSwitch({bool short = false}) => segmented<int>(
-    {0: short ? 'EN' : 'English', 1: short ? 'RO' : 'Roman Urdu', 2: short ? 'UR' : 'Urdu'},
-    language.value,
-    setLanguage,
-    width: short ? 110 : 240,
-    height: 28);
+
 
 /// Sun / moon switch for the top bar.
 Widget themeToggle() {
