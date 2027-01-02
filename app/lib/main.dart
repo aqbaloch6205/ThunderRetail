@@ -61,6 +61,7 @@ class _ShellState extends State<Shell> {
   bool intro = true, loaded = false, fromIntro = true;
   bool needSetup = !Platform.isWindows && Api.code.isEmpty;
   int tab = 0;
+  bool scrolled = false;
   List items = [];
   Map today = {}, pair = {};
   String error = '';
@@ -128,10 +129,10 @@ class _ShellState extends State<Shell> {
       ])),
     ]);
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Mark(40, onLight: lightMode.value ? 1 : 0), const SizedBox(width: 8), const Flexible(child: Text('RT THUNDER RETAIL', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold))), SizedBox(width: Platform.isWindows ? 0 : 146)]),
+      Row(children: [AnimatedContainer(duration: const Duration(milliseconds:200), width: scrolled?24:40, height: scrolled?24:40, child: Mark(scrolled?24:40, onLight: lightMode.value ? 1 : 0)), const SizedBox(width: 8), const Flexible(child: Text('RT THUNDER RETAIL', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold))), SizedBox(width: Platform.isWindows ? 0 : 146)]),
       Row(children: [Text(names[tab], style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold)), IconButton(tooltip: tr('Refresh', 'Taza karein', 'تازہ کریں'), onPressed: load, icon: const Icon(Icons.refresh))]),
       if (error.isNotEmpty) Text('${tr('Cannot reach the server', 'Server se rabta nahi', 'سرور تک پہنچا نہیں سکیا')}: $error', style: TextStyle(color: red)),
-      Expanded(child: pages),
+      Expanded(child: NotificationListener<ScrollNotification>(onNotification: (n){ if (n.metrics.pixels > 40 && !scrolled) setState(()=>scrolled=true); if (n.metrics.pixels <= 40 && scrolled) setState(()=>scrolled=false); return false; }, child: pages)),
     ]);
     if (!Platform.isWindows) {
       return frame(SafeArea(child: Column(children: [
