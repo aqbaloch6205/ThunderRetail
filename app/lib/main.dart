@@ -103,7 +103,7 @@ class _ShellState extends State<Shell> {
             if (Platform.isWindows) ...[
               const Positioned(left: 0, right: 360, top: 0, height: 40, child: DragToMoveArea(child: SizedBox.expand())),
               Positioned(right: 16, top: 10, child: Row(children: [
-                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein', 'بڑا کریں'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
+                light(const Color(0xFF28C840), tr('Maximize', 'Bara karein', 'زیادہ کریں'), () async => await windowManager.isMaximized() ? windowManager.unmaximize() : windowManager.maximize()),
                 light(const Color(0xFFFEBC2E), tr('Minimize', 'Chhota karein', 'چھوٹا کریں'), windowManager.minimize),
                 light(const Color(0xFFFF5F57), tr('Close', 'Band karein', 'بند کریں'), windowManager.close),
               ])),
@@ -123,7 +123,7 @@ class _ShellState extends State<Shell> {
       Home(items: items, today: today, pair: pair, go: (i) => setState(() => tab = i)),
       Billing(items: items, changed: load),
       Stock(items: items, changed: load),
-      card(Center(child: Text(tr('Reports are coming in a later version.', 'Reports agle version me aayengi.', 'ریپورٹ بعد کے ورژن میں آیں گے۔')))),
+      card(Center(child: Text(tr('Reports are coming in a later version.', 'Reports agle version me aayengi.', 'رپورٹیں بعد کے ورژن میں آئیں گی۔')))),
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         OutlinedButton(onPressed: () => setState(() { fromIntro = false; needSetup = true; }), child: Text(tr('Connection setup', 'Connection setup', 'کنکشن سیٹ اپ'))),
       ])),
@@ -131,7 +131,7 @@ class _ShellState extends State<Shell> {
     final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [AnimatedContainer(duration: const Duration(milliseconds:200), width: scrolled?24:40, height: scrolled?24:40, child: Mark(scrolled?24:40, onLight: lightMode.value ? 1 : 0)), const SizedBox(width: 8), const Flexible(child: Text('RT THUNDER RETAIL', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold))), SizedBox(width: Platform.isWindows ? 0 : 146)]),
       Row(children: [Text(names[tab], style: GoogleFonts.spaceGrotesk(fontSize: 30, fontWeight: FontWeight.bold)), IconButton(tooltip: tr('Refresh', 'Taza karein', 'تازہ کریں'), onPressed: load, icon: const Icon(Icons.refresh))]),
-      if (error.isNotEmpty) Text('${tr('Cannot reach the server', 'Server se rabta nahi', 'سرور تک پہنچا نہیں سکیا')}: $error', style: TextStyle(color: red)),
+      if (error.isNotEmpty) Text('${tr('Cannot reach the server', 'Server se rabta nahi', 'سرور سے رابطہ نہیں ہو سکا')}: $error', style: TextStyle(color: red)),
       Expanded(child: NotificationListener<ScrollNotification>(onNotification: (n){ if (n.metrics.pixels > 40 && !scrolled) setState(()=>scrolled=true); if (n.metrics.pixels <= 40 && scrolled) setState(()=>scrolled=false); return false; }, child: pages)),
     ]);
     if (!Platform.isWindows) {

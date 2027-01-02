@@ -29,12 +29,12 @@ class _BillingState extends State<Billing> {
     String message;
     try {
       final r = await Api.call('sales', {'ref': ref, 'pay': pay, 'lines': [for (final e in cart.entries) {'id': e.key, 'qty': e.value}]});
-      message = '${tr('Bill saved', 'Bill save ho gaya', 'بل محفوظ ہوا')} #${r['bill']}: Rs ${r['total']}';
+      message = '${tr('Bill saved', 'Bill save ho gaya', 'بل محفوظ ہو گیا')} #${r['bill']}: Rs ${r['total']}';
       cart.clear();
       ref = null;
       await widget.changed();
     } catch (e) {
-      message = '${tr('Bill not confirmed. Press again, it will not be charged twice.', 'Bill confirm nahi hua. Dobara dabayein, double nahi banega.', 'بل تصدیق نہیں ہوئی۔ دوبارہ دبائیں، دو بار نہیں کی جائے گا۔')} $e';
+      message = '${tr('Bill not confirmed. Press again, it will not be charged twice.', 'Bill confirm nahi hua. Dobara dabayein, double nahi banega.', 'بل تصدیق نہیں ہوا۔ دوبارہ دبائیں، دگنا نہیں لگے گا۔')} $e';
     }
     if (!mounted) return;
     setState(() => busy = false);
@@ -58,7 +58,7 @@ class _BillingState extends State<Billing> {
     ]));
     final bill = card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text('Total  Rs ${total.toStringAsFixed(2)}', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: accent)),
-      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.', 'کم از کم ایک دووا شامل کریں۔'), style: TextStyle(color: muted)),
+      if (cart.isEmpty) Text(tr('Add at least one medicine.', 'Kam az kam ek medicine daalein.', 'کم از کم ایک دوا شامل کریں۔'), style: TextStyle(color: muted)),
       const SizedBox(height: 12),
       segmented<String>(const {'Cash': 'Cash', 'UPI': 'UPI', 'Card': 'Card'}, pay, (p) => setState(() { pay = p; ref = null; })),
       const SizedBox(height: 12),

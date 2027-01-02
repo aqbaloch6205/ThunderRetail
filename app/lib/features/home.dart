@@ -22,7 +22,7 @@ class Home extends StatelessWidget {
         stat(tr('Sales today', 'Aaj ki sale', 'آج کی فروخت'), 'Rs ${today['total'] ?? 0}', accent),
         stat(tr('Bills', 'Bills', 'بل'), today['bills'] ?? 0, strong),
         stat(tr('Low stock', 'Kam stock', 'کم اسٹاک'), low.length, low.isEmpty ? strong : amber),
-        stat(tr('Expired or within 60 days', 'Expired ya 60 din me', 'میعاد ختم یا 60 دن میں'), expiring.length, expiring.isEmpty ? strong : red),
+        stat(tr('Expired or within 60 days', 'Expired ya 60 din me', 'ختم شدہ یا 60 دن میں'), expiring.length, expiring.isEmpty ? strong : red),
       ]),
       const SizedBox(height: 16),
       Wrap(spacing: 12, children: [
@@ -31,12 +31,12 @@ class Home extends StatelessWidget {
       ]),
       const SizedBox(height: 16),
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Needs attention', 'Tawajjo dein', 'توجہ کی ضرورت ہے'), style: Theme.of(context).textTheme.titleLarge),
-        if (low.isEmpty && expiring.isEmpty) Text(tr('No alerts.', 'Koi alert nahi.', 'کوئی اطلاعات نہیں۔')),
+        Text(tr('Needs attention', 'Tawajjo dein', 'توجہ درکار ہے'), style: Theme.of(context).textTheme.titleLarge),
+        if (low.isEmpty && expiring.isEmpty) Text(tr('No alerts.', 'Koi alert nahi.', 'کوئی اطلاع نہیں۔')),
         for (final x in {...expiring, ...low})
           ListTile(title: Text(x['name']), subtitle: Text('Batch ${x['batch']} · Exp ${x['expiry']}', style: TextStyle(color: x['days'] < 60 ? red : amber)), trailing: Text('${x['qty']}')),
       ])),
-      if (pair['code'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText('${tr('To connect a phone', 'Phone jorne ke liye', 'فون کو جڑنے کے لیے')}: IP ${pair['ip']} · Port ${pair['port']} · Code ${pair['code']}')),
+      if (pair['code'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText('${tr('To connect a phone', 'Phone jorne ke liye', 'فون جوڑنے کے لیے')}: IP ${pair['ip']} · Port ${pair['port']} · Code ${pair['code']}')),
     ]);
   }
 }

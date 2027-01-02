@@ -13,12 +13,12 @@ class Stock extends StatefulWidget {
 class _StockState extends State<Stock> {
   static const keys = ['name', 'batch', 'expiry', 'price', 'qty'];
   late final fields = [
-    Field(() => tr('Medicine name', 'Medicine ka naam', 'دوا کا نام'), () => tr('As printed on the pack.', 'Jaise pack par likha hai.', 'جیسا پیک پر چھاپا ہوا ہے۔'), notEmpty, hint: () => tr('e.g. Paracetamol 500mg', 'Misal: Paracetamol 500mg', 'مثلاً: Paracetamol 500mg')),
-    Field(() => 'Batch', () => tr('Batch number on the pack.', 'Pack wala batch number.', 'پیک والہ بیچ نمبر۔'), notEmpty, hint: () => tr('e.g. AB1234', 'Misal: AB1234', 'مثلاً: AB1234')),
-    Field(() => tr('Expiry date', 'Expiry date', 'میعاد ختم ہونے کی تاریخ'), () => tr('Tap to choose.', 'Chunne ke liye dabayein.', 'چننے کے لیے ٹیپ کریں۔'), notEmpty),
-    Field(() => tr('Sale price (Rs)', 'Bechne ki qeemat (Rs)', 'فروختی قیمت (رپے)'), () => tr('Per unit', 'Fi unit', 'ایک یونٹ کی قیمت'),
-        (v) => RegExp(r'^\d{1,9}(\.\d{1,2})?$').hasMatch(v.trim()) ? null : tr('Enter a price, up to 2 decimals.', 'Qeemat likhein, 2 decimal tak.', 'قیمت لکھیں، 2 اعشاریہ تک۔'), number: true, hint: () => tr('e.g. 25.50', 'Misal: 25.50', 'مثلاً: 25.50')),
-    Field(() => tr('Quantity', 'Tadaad', 'مقدار'), () => tr('Units received', 'Kitne units aaye', 'یونٹس موصول ہوئے'), (v) => whole(v, 0, 1000000), number: true, hint: () => tr('e.g. 100', 'Misal: 100', 'مثلاً: 100')),
+    Field(() => tr('Medicine name', 'Medicine ka naam', 'دوا کا نام'), () => tr('As printed on the pack.', 'Jaise pack par likha hai.', 'جیسا پیک پر لکھا ہوا ہے۔'), notEmpty, hint: () => tr('e.g. Paracetamol 500mg', 'Misal: Paracetamol 500mg', 'مثال: Paracetamol 500mg')),
+    Field(() => 'Batch', () => tr('Batch number on the pack.', 'Pack wala batch number.', 'پیک پر موجود بیچ نمبر۔'), notEmpty, hint: () => tr('e.g. AB1234', 'Misal: AB1234', 'مثال: AB1234')),
+    Field(() => tr('Expiry date', 'Expiry date', 'میعاد ختم ہونے کی تاریخ'), () => tr('Tap to choose.', 'Chunne ke liye dabayein.', 'منتخب کرنے کے لیے ٹیپ کریں۔'), notEmpty),
+    Field(() => tr('Sale price (Rs)', 'Bechne ki qeemat (Rs)', 'فروخت کی قیمت (روپے)'), () => tr('Per unit', 'Fi unit', 'فی یونٹ'),
+        (v) => RegExp(r'^\d{1,9}(\.\d{1,2})?$').hasMatch(v.trim()) ? null : tr('Enter a price, up to 2 decimals.', 'Qeemat likhein, 2 decimal tak.', 'قیمت لکھیں، 2 اعشاریہ تک۔'), number: true, hint: () => tr('e.g. 25.50', 'Misal: 25.50', 'مثال: 25.50')),
+    Field(() => tr('Quantity', 'Tadaad', 'مقدار'), () => tr('Units received', 'Kitne units aaye', 'موصول شدہ یونٹ'), (v) => whole(v, 0, 1000000), number: true, hint: () => tr('e.g. 100', 'Misal: 100', 'مثال: 100')),
   ];
   bool busy = false;
   int saved = 0; // resets field errors after a successful add

@@ -154,7 +154,7 @@ class Field {
                     focusedErrorBorder: edge(red, 2),
                     suffixIcon: secret
                         ? IconButton(
-                            tooltip: hidden ? tr('Show password', 'Password dikhayein') : tr('Hide password', 'Password chhupayein'),
+                            tooltip: hidden ? tr('Show password', 'Password dikhayein', 'پاس ورڈ دکھائیں') : tr('Hide password', 'Password chhupayein', 'پاس ورڈ چھپائیں'),
                             icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                             onPressed: () => redraw(() => hidden = !hidden))
                         : good
@@ -163,10 +163,10 @@ class Field {
       }));
 }
 
-String? notEmpty(String v) => v.trim().isEmpty ? tr('This field is required.', 'Ye field zaroori hai.') : null;
+String? notEmpty(String v) => v.trim().isEmpty ? tr('This field is required.', 'Ye field zaroori hai.', 'یہ خانہ ضروری ہے۔') : null;
 String? whole(String v, int min, int max) {
   final n = int.tryParse(v.trim());
-  return n == null || n < min || n > max ? tr('Enter a whole number from $min to $max.', '$min se $max tak poora number likhein.') : null;
+  return n == null || n < min || n > max ? tr('Enter a whole number from $min to $max.', '$min se $max tak poora number likhein.', '$min سے $max تک پورا نمبر لکھیں۔') : null;
 }
 
 class Mark extends StatelessWidget {
